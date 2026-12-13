@@ -39,7 +39,8 @@ src/com/bank/atm/
 ├── service/
 │   └── Bank.java
 └── ui/
-    └── ATM.java
+    ├── ATM.java
+    └── ATMGui.java
 ```
 
 ## How to Run
