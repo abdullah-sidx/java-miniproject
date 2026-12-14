@@ -1,6 +1,6 @@
 # ATM Banking Simulator
 
-A simple menu-driven ATM Banking Simulator in **Core Java** for a college mini project.
+A simple ATM Banking Simulator with a **Core Java** backend and an **HTML/CSS** frontend for a college mini project.
 
 ## Features
 
@@ -38,9 +38,15 @@ src/com/bank/atm/
 │   └── Transaction.java
 ├── service/
 │   └── Bank.java
-└── ui/
-    ├── ATM.java
-    └── ATMGui.java
+└── web/
+    └── WebServer.java
+```
+
+Frontend (`web/`):
+```
+web/
+├── index.html
+└── style.css
 ```
 
 ## How to Run
@@ -49,6 +55,7 @@ On Windows:
 ```bat
 run.cmd
 ```
+Then open `http://localhost:8080` in your browser.
 
 Or manually:
 ```bat

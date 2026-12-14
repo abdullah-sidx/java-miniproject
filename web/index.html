@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM Banking Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Login View -->
+        <div id="login-view">
+            <div class="brand">
+                <span class="brand-badge">Core Java Mini Project</span>
+                <h1>ATM Banking Simulator</h1>
+                <p>Hi there! Sign in to manage your account or open the admin console.</p>
+            </div>
+
+            <label for="user-input">Account Number or Admin Username</label>
+            <input id="user-input" type="text" placeholder="e.g. 1001 or admin">
+
+            <label for="pin-input">PIN</label>
+            <input id="pin-input" type="password" placeholder="Enter your 4-digit PIN">
+
+            <div class="btn-grid">
+                <button onclick="customerLogin()">Customer Login</button>
+                <button class="secondary" onclick="adminLogin()">Admin Login</button>
+            </div>
+
+            <div id="login-alert" class="alert hidden"></div>
+
+            <div class="demo-box">
+                <p>Quick fill demo credentials:</p>
+                <div class="demo-pills">
+                    <span class="demo-pill" onclick="fillLogin('1001', '1234')">1001 / 1234 (Savings)</span>
+                    <span class="demo-pill" onclick="fillLogin('1002', '5678')">1002 / 5678 (Current)</span>
+                    <span class="demo-pill" onclick="fillLogin('admin', 'admin123')">admin / admin123</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer View -->
+        <div id="customer-view" class="hidden">
+            <div class="greeting-header">
+                <div>
+                    <h2 id="customer-greeting">Hi!</h2>
+                    <p id="customer-subtitle" class="greeting-sub"></p>
+                </div>
+                <button class="outline" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="balance-card">
+                <div>
+                    <div class="balance-label">Available Balance</div>
+                    <div id="balance-value" class="balance-amount">Rs. 0.00</div>
+                </div>
+                <div class="balance-meta">
+                    <div><span id="type-badge" class="pill"></span><span id="status-badge" class="pill"></span></div>
+                    <div id="daily-left" style="margin-top: 8px;"></div>
+                </div>
+            </div>
+
+            <div class="btn-grid-3">
+                <button onclick="openAction('deposit')">Deposit</button>
+                <button onclick="openAction('withdraw')">Withdraw</button>
+                <button onclick="openAction('transfer')">Transfer</button>
+                <button class="outline" onclick="showBalance()">Balance Info</button>
+                <button class="outline" onclick="openAction('pin')">Change PIN</button>
+                <button class="outline" onclick="miniStatement()">Mini-Statement</button>
+            </div>
+
+            <!-- Inline Action Forms -->
+            <div id="panel-deposit" class="action-panel hidden">
+                <h3>Deposit Money</h3>
+                <label for="dep-amount">Amount (Rs.)</label>
+                <input id="dep-amount" type="number" min="1" step="any" placeholder="e.g. 500">
+                <div class="btn-grid">
+                    <button onclick="submitDeposit()">Confirm Deposit</button>
+                    <button class="outline" onclick="closeActions()">Cancel</button>
+                </div>
+            </div>
+
+            <div id="panel-withdraw" class="action-panel hidden">
+                <h3>Withdraw Money</h3>
+                <label for="wd-amount">Amount (Rs.)</label>
+                <input id="wd-amount" type="number" min="1" step="any" placeholder="e.g. 200">
+                <div class="btn-grid">
+                    <button onclick="submitWithdraw()">Confirm Withdraw</button>
+                    <button class="outline" onclick="closeActions()">Cancel</button>
+                </div>
+            </div>
+
+            <div id="panel-transfer" class="action-panel hidden">
+                <h3>Transfer Money</h3>
+                <label for="tf-to">Destination Account Number</label>
+                <input id="tf-to" type="text" placeholder="e.g. 1002">
+                <label for="tf-amount">Amount (Rs.)</label>
+                <input id="tf-amount" type="number" min="1" step="any" placeholder="e.g. 300">
+                <div class="btn-grid">
+                    <button onclick="submitTransfer()">Send Money</button>
+                    <button class="outline" onclick="closeActions()">Cancel</button>
+                </div>
+            </div>
+
+            <div id="panel-pin" class="action-panel hidden">
+                <h3>Change 4-Digit PIN</h3>
+                <label for="old-pin">Current PIN</label>
+                <input id="old-pin" type="password" placeholder="Current PIN">
+                <label for="new-pin">New PIN</label>
+                <input id="new-pin" type="password" placeholder="New 4-digit PIN">
+                <label for="confirm-pin">Confirm New PIN</label>
+                <input id="confirm-pin" type="password" placeholder="Re-enter new PIN">
+                <div class="btn-grid">
+                    <button onclick="submitChangePin()">Update PIN</button>
+                    <button class="outline" onclick="closeActions()">Cancel</button>
+                </div>
+            </div>
+
+            <div id="customer-alert" class="alert hidden"></div>
+            <div id="customer-table" class="table-wrap hidden"></div>
+        </div>
+
+        <!-- Admin View -->
+        <div id="admin-view" class="hidden">
+            <div class="greeting-header">
+                <div>
+                    <h2>Hi, Admin!</h2>
+                    <p class="greeting-sub">Manage bank accounts and review all transactions</p>
+                </div>
+                <button class="outline" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="btn-grid-3">
+                <button onclick="openAdminAction('create')">Create Account</button>
+                <button class="danger" onclick="openAdminAction('block')">Block Account</button>
+                <button onclick="openAdminAction('unblock')">Unblock Account</button>
+                <button class="outline" onclick="viewAllAccounts()">All Accounts</button>
+                <button class="outline" onclick="viewAllTransactions()">All Transactions</button>
+            </div>
+
+            <div id="admin-panel-create" class="action-panel hidden">
+                <h3>Create New Account</h3>
+                <label for="new-type">Account Type</label>
+                <select id="new-type">
+                    <option value="SAVINGS">SAVINGS (Min balance Rs. 1,000)</option>
+                    <option value="CURRENT">CURRENT (Overdraft Rs. 10,000)</option>
+                </select>
+                <label for="new-name">Holder Name</label>
+                <input id="new-name" type="text" placeholder="e.g. Riya Patel">
+                <label for="new-acc-pin">4-Digit PIN</label>
+                <input id="new-acc-pin" type="password" placeholder="e.g. 4321">
+                <label for="new-balance">Opening Balance (Rs.)</label>
+                <input id="new-balance" type="number" min="0" step="any" placeholder="e.g. 2500">
+                <div class="btn-grid">
+                    <button onclick="submitCreateAccount()">Create Account</button>
+                    <button class="outline" onclick="closeAdminActions()">Cancel</button>
+                </div>
+            </div>
+
+            <div id="admin-panel-status" class="action-panel hidden">
+                <h3 id="status-panel-title">Block Account</h3>
+                <label for="status-acc">Account Number</label>
+                <input id="status-acc" type="text" placeholder="e.g. 1001">
+                <div class="btn-grid">
+                    <button id="status-submit-btn" onclick="submitBlockToggle()">Confirm</button>
+                    <button class="outline" onclick="closeAdminActions()">Cancel</button>
+                </div>
+            </div>
+
+            <div id="admin-alert" class="alert hidden"></div>
+            <div id="admin-table" class="table-wrap hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentAcc = null;
+        let blockMode = true;
+
+        function fillLogin(user, pin) {
+            document.getElementById("user-input").value = user;
+            document.getElementById("pin-input").value = pin;
+        }
+
+        function showView(id) {
+            ["login-view", "customer-view", "admin-view"].forEach(v => {
+                document.getElementById(v).classList.add("hidden");
+            });
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        function showAlert(id, msg, isError) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.classList.remove("hidden", "error");
+            if (isError) el.classList.add("error");
+        }
+
+        function hideEl(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        async function callApi(url) {
+            const res = await fetch(url);
+            const text = await res.text();
+            if (!res.ok) throw new Error(text);
+            return text;
+        }
+
+        async function customerLogin() {
+            const acc = document.getElementById("user-input").value.trim();
+            const pin = document.getElementById("pin-input").value.trim();
+            try {
+                const data = await callApi(`/api/login?acc=${encodeURIComponent(acc)}&pin=${encodeURIComponent(pin)}`);
+                currentAcc = acc;
+                renderCustomerHeader(data);
+                hideEl("login-alert");
+                hideEl("customer-alert");
+                hideEl("customer-table");
+                closeActions();
+                showView("customer-view");
+            } catch (err) {
+                showAlert("login-alert", err.message, true);
+            }
+        }
+
+        async function adminLogin() {
+            const user = document.getElementById("user-input").value.trim();
+            const pin = document.getElementById("pin-input").value.trim();
+            try {
+                await callApi(`/api/admin-login?user=${encodeURIComponent(user)}&pin=${encodeURIComponent(pin)}`);
+                hideEl("login-alert");
+                hideEl("admin-alert");
+                hideEl("admin-table");
+                closeAdminActions();
+                showView("admin-view");
+            } catch (err) {
+                showAlert("login-alert", err.message, true);
+            }
+        }
+
+        function renderCustomerHeader(pipeData) {
+            const [acc, name, type, balance, status, dailyLeft] = pipeData.split("|");
+            document.getElementById("customer-greeting").textContent = `Hi, ${name}!`;
+            document.getElementById("customer-subtitle").textContent = `Welcome back to your ATM dashboard • Account #${acc}`;
+            document.getElementById("balance-value").textContent = balance;
+            document.getElementById("type-badge").textContent = type;
+            document.getElementById("status-badge").textContent = status;
+            document.getElementById("daily-left").textContent = `Daily limit left: ${dailyLeft}`;
+        }
+
+        async function refreshCustomer() {
+            const data = await callApi(`/api/balance?acc=${encodeURIComponent(currentAcc)}`);
+            renderCustomerHeader(data);
+            return data;
+        }
+
+        function closeActions() {
+            ["panel-deposit", "panel-withdraw", "panel-transfer", "panel-pin"].forEach(hideEl);
+        }
+
+        function openAction(name) {
+            closeActions();
+            hideEl("customer-alert");
+            hideEl("customer-table");
+            document.getElementById("panel-" + name).classList.remove("hidden");
+        }
+
+        async function submitDeposit() {
+            const amount = document.getElementById("dep-amount").value.trim();
+            try {
+                const msg = await callApi(`/api/deposit?acc=${encodeURIComponent(currentAcc)}&amount=${encodeURIComponent(amount)}`);
+                document.getElementById("dep-amount").value = "";
+                closeActions();
+                await refreshCustomer();
+                showAlert("customer-alert", msg, false);
+            } catch (err) {
+                showAlert("customer-alert", err.message, true);
+            }
+        }
+
+        async function submitWithdraw() {
+            const amount = document.getElementById("wd-amount").value.trim();
+            try {
+                const msg = await callApi(`/api/withdraw?acc=${encodeURIComponent(currentAcc)}&amount=${encodeURIComponent(amount)}`);
+                document.getElementById("wd-amount").value = "";
+                closeActions();
+                await refreshCustomer();
+                showAlert("customer-alert", msg, false);
+            } catch (err) {
+                showAlert("customer-alert", err.message, true);
+            }
+        }
+
+        async function submitTransfer() {
+            const to = document.getElementById("tf-to").value.trim();
+            const amount = document.getElementById("tf-amount").value.trim();
+            try {
+                const msg = await callApi(`/api/transfer?from=${encodeURIComponent(currentAcc)}&to=${encodeURIComponent(to)}&amount=${encodeURIComponent(amount)}`);
+                document.getElementById("tf-to").value = "";
+                document.getElementById("tf-amount").value = "";
+                closeActions();
+                await refreshCustomer();
+                showAlert("customer-alert", msg, false);
+            } catch (err) {
+                showAlert("customer-alert", err.message, true);
+            }
+        }
+
+        async function showBalance() {
+            closeActions();
+            hideEl("customer-table");
+            try {
+                const data = await refreshCustomer();
+                const [acc, name, type, balance, status, dailyLeft] = data.split("|");
+                showAlert("customer-alert",
+                    `Account: ${acc} (${type}) • Status: ${status}\nBalance: ${balance} • Daily Limit Left: ${dailyLeft}`, false);
+            } catch (err) {
+                showAlert("customer-alert", err.message, true);
+            }
+        }
+
+        async function submitChangePin() {
+            const oldPin = document.getElementById("old-pin").value.trim();
+            const newPin = document.getElementById("new-pin").value.trim();
+            const confirmPin = document.getElementById("confirm-pin").value.trim();
+            if (newPin !== confirmPin) {
+                showAlert("customer-alert", "New PINs do not match.", true);
+                return;
+            }
+            try {
+                const msg = await callApi(`/api/change-pin?acc=${encodeURIComponent(currentAcc)}&oldPin=${encodeURIComponent(oldPin)}&newPin=${encodeURIComponent(newPin)}`);
+                document.getElementById("old-pin").value = "";
+                document.getElementById("new-pin").value = "";
+                document.getElementById("confirm-pin").value = "";
+                closeActions();
+                showAlert("customer-alert", msg, false);
+            } catch (err) {
+                showAlert("customer-alert", err.message, true);
+            }
+        }
+
+        async function miniStatement() {
+            closeActions();
+            hideEl("customer-alert");
+            try {
+                const text = await callApi(`/api/mini-statement?acc=${encodeURIComponent(currentAcc)}`);
+                if (text.trim() === "No transactions yet.") {
+                    hideEl("customer-table");
+                    showAlert("customer-alert", "No transactions recorded yet.", false);
+                    return;
+                }
+                renderPipeTable("customer-table", ["Date & Time", "Account", "Type", "Amount", "Balance"], text);
+            } catch (err) {
+                showAlert("customer-alert", err.message, true);
+            }
+        }
+
+        function closeAdminActions() {
+            hideEl("admin-panel-create");
+            hideEl("admin-panel-status");
+        }
+
+        function openAdminAction(action) {
+            closeAdminActions();
+            hideEl("admin-alert");
+            hideEl("admin-table");
+            if (action === "create") {
+                document.getElementById("admin-panel-create").classList.remove("hidden");
+            } else {
+                blockMode = (action === "block");
+                document.getElementById("status-panel-title").textContent = blockMode ? "Block Account" : "Unblock Account";
+                document.getElementById("admin-panel-status").classList.remove("hidden");
+            }
+        }
+
+        async function submitCreateAccount() {
+            const type = document.getElementById("new-type").value;
+            const name = document.getElementById("new-name").value.trim();
+            const pin = document.getElementById("new-acc-pin").value.trim();
+            const balance = document.getElementById("new-balance").value.trim();
+            try {
+                const msg = await callApi(`/api/admin/create?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name)}&pin=${encodeURIComponent(pin)}&balance=${encodeURIComponent(balance)}`);
+                document.getElementById("new-name").value = "";
+                document.getElementById("new-acc-pin").value = "";
+                document.getElementById("new-balance").value = "";
+                closeAdminActions();
+                showAlert("admin-alert", msg, false);
+            } catch (err) {
+                showAlert("admin-alert", err.message, true);
+            }
+        }
+
+        async function submitBlockToggle() {
+            const acc = document.getElementById("status-acc").value.trim();
+            try {
+                const endpoint = blockMode ? "/api/admin/block" : "/api/admin/unblock";
+                const msg = await callApi(`${endpoint}?acc=${encodeURIComponent(acc)}`);
+                document.getElementById("status-acc").value = "";
+                closeAdminActions();
+                showAlert("admin-alert", msg, false);
+            } catch (err) {
+                showAlert("admin-alert", err.message, true);
+            }
+        }
+
+        async function viewAllAccounts() {
+            closeAdminActions();
+            hideEl("admin-alert");
+            try {
+                const text = await callApi("/api/admin/accounts");
+                renderPipeTable("admin-table", ["A/C No", "Holder", "Type", "Balance", "Status"], text);
+            } catch (err) {
+                showAlert("admin-alert", err.message, true);
+            }
+        }
+
+        async function viewAllTransactions() {
+            closeAdminActions();
+            hideEl("admin-alert");
+            try {
+                const text = await callApi("/api/admin/transactions");
+                if (text.trim() === "No transactions yet.") {
+                    hideEl("admin-table");
+                    showAlert("admin-alert", "No transactions recorded yet.", false);
+                    return;
+                }
+                renderPipeTable("admin-table", ["Date & Time", "Account", "Type", "Amount", "Balance"], text);
+            } catch (err) {
+                showAlert("admin-alert", err.message, true);
+            }
+        }
+
+        function renderPipeTable(containerId, headers, rawText) {
+            const lines = rawText.trim().split("\n").filter(Boolean);
+            let html = "<table><thead><tr>" + headers.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody>";
+            for (const line of lines) {
+                const cols = line.split("|").map(c => c.trim().replace(/^Balance:\s*/, ""));
+                html += "<tr>" + cols.map(c => `<td>${escapeHtml(c)}</td>`).join("") + "</tr>";
+            }
+            html += "</tbody></table>";
+            const box = document.getElementById(containerId);
+            box.innerHTML = html;
+            box.classList.remove("hidden");
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function logout() {
+            currentAcc = null;
+            document.getElementById("user-input").value = "";
+            document.getElementById("pin-input").value = "";
+            showView("login-view");
+        }
+    </script>
+</body>
+</html>
