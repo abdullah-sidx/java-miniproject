@@ -114,6 +114,24 @@ public class WebServer {
             return sb.toString();
         }));
 
+        server.createContext("/api/admin/stats", ex -> handle(ex, p -> {
+            List<Account> accounts = bank.getAllAccounts();
+            List<Transaction> transactions = bank.getAllTransactions();
+            long active = accounts.stream().filter(a -> a.getStatus() == Account.Status.ACTIVE).count();
+            long blocked = accounts.size() - active;
+            double totalBalance = accounts.stream().mapToDouble(Account::getBalance).sum();
+            double deposits = transactions.stream()
+                    .filter(t -> t.getType() == Transaction.Type.DEPOSIT)
+                    .mapToDouble(Transaction::getAmount).sum();
+            double withdrawals = transactions.stream()
+                    .filter(t -> t.getType() == Transaction.Type.WITHDRAW
+                            || t.getType() == Transaction.Type.TRANSFER_OUT)
+                    .mapToDouble(Transaction::getAmount).sum();
+            return active + "|" + blocked + "|" + accounts.size() + "|" + Account.formatMoney(totalBalance)
+                    + "|" + Account.formatMoney(deposits) + "|" + Account.formatMoney(withdrawals)
+                    + "|" + transactions.size();
+        }));
+
         server.start();
         System.out.println("ATM Web Server running at http://localhost:" + port);
     }

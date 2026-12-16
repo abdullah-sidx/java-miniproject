@@ -12,6 +12,10 @@ A simple ATM Banking Simulator with a **Core Java** backend and an **HTML/CSS** 
 - **Transfer**: Transfers money between two accounts with rollback on failure
 - **Change PIN** & **Mini-Statement** (last 5 transactions)
 - **Admin Menu**: Create account, block/unblock account, view all accounts and transactions
+- **Modern Dashboard UI**: Responsive customer and administrator dashboards with dark mode
+- **Quick Banking Actions**: Quick amount presets, daily-withdrawal progress, and recent activity
+- **Admin Insights**: Live account totals, active/blocked counts, and bank-wide balances
+- **Table Search**: Filter admin accounts and transactions instantly
 
 ## OOP Concepts Used
 
