@@ -29,6 +29,64 @@
 				"com.bank.atm.Main"
 			],
 			"isBackground": true
+		},
+		{
+			"label": "Compile Enhanced NovaBank",
+			"type": "shell",
+			"command": "javac",
+			"args": [
+				"-encoding",
+				"UTF-8",
+				"-d",
+				"out",
+				"-sourcepath",
+				"src",
+				"src/com/bank/atm/Main.java"
+			],
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Relaunch Enhanced NovaBank",
+			"type": "shell",
+			"command": "java",
+			"args": [
+				"-cp",
+				"out",
+				"com.bank.atm.Main"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Find Java Server",
+			"type": "shell",
+			"command": "jps",
+			"args": [
+				"-l"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Stop Old NovaBank Server",
+			"type": "shell",
+			"command": "kill",
+			"args": [
+				"8492"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Run Enhanced NovaBank",
+			"type": "shell",
+			"command": "java",
+			"args": [
+				"-cp",
+				"out",
+				"com.bank.atm.Main"
+			],
+			"isBackground": true
 		}
 	]
 }

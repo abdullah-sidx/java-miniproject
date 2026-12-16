@@ -117,6 +117,9 @@ input:focus, select:focus { border-color: #9c96f7; box-shadow: 0 0 0 4px rgba(10
 .activity-section { margin-top: 24px; }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
 .section-heading h3, .admin-toolbar h3 { margin: 0; font-size: 18px; }
+.statement-filters { display: flex; gap: 7px; margin: 10px 0; }
+.statement-filters button { height: 32px; border: 1px solid var(--line); border-radius: 999px; padding: 0 12px; background: var(--surface); color: var(--muted); font-size: 10px; font-weight: 700; }
+.statement-filters button.active { border-color: #d7d3ff; background: #efedff; color: var(--primary); }
 
 .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .table-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -142,6 +145,7 @@ input:focus, select:focus { border-color: #9c96f7; box-shadow: 0 0 0 4px rgba(10
 .toolbar-actions { display: flex; align-items: center; gap: 8px; }
 .toolbar-actions input { width: 190px; height: 42px; }
 .toolbar-actions button { min-height: 42px; }
+.interest-button { min-height: 42px; border: 1px solid #d7d3ff; border-radius: 10px; padding: 0 14px; background: #efedff; color: var(--primary); font-weight: 750; }
 
 .modal { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(23,37,59,.38); backdrop-filter: blur(7px); }
 .modal-card { position: relative; width: 100%; max-width: 460px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 24px 70px rgba(19,28,48,.24); }

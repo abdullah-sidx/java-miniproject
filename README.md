@@ -16,6 +16,9 @@ A simple ATM Banking Simulator with a **Core Java** backend and an **HTML/CSS** 
 - **Quick Banking Actions**: Quick amount presets, daily-withdrawal progress, and recent activity
 - **Admin Insights**: Live account totals, active/blocked counts, and bank-wide balances
 - **Table Search**: Filter admin accounts and transactions instantly
+- **Statement Filters**: View deposits, withdrawals or transfers separately
+- **CSV Statement Export**: Download a complete account statement
+- **Savings Interest**: Admins can apply 4% annual interest monthly
 
 ## OOP Concepts Used
 

@@ -71,10 +71,29 @@ public class WebServer {
         }));
 
         server.createContext("/api/mini-statement", ex -> handle(ex, p -> {
-            List<Transaction> list = bank.getMiniStatement(p.get("acc"), 5);
+            int count = 50;
+            try {
+                count = Integer.parseInt(p.getOrDefault("count", "50"));
+            } catch (Exception ignored) {
+                count = 50;
+            }
+            List<Transaction> list = bank.getStatement(p.get("acc"), p.get("type"), count);
             if (list.isEmpty()) return "No transactions yet.";
             StringBuilder sb = new StringBuilder();
             for (Transaction t : list) sb.append(t).append("\n");
+            return sb.toString();
+        }));
+
+        server.createContext("/api/export-statement", ex -> handle(ex, p -> {
+            List<Transaction> list = bank.getStatement(p.get("acc"), p.get("type"), 1000);
+            StringBuilder sb = new StringBuilder("Date,Account,Type,Amount,Balance After\n");
+            for (Transaction t : list) {
+                sb.append(t.getFormattedDateTime()).append(",")
+                  .append(t.getAccountNumber()).append(",")
+                  .append(t.getType()).append(",")
+                  .append(String.format("%.2f", t.getAmount())).append(",")
+                  .append(String.format("%.2f", t.getBalanceAfter())).append("\n");
+            }
             return sb.toString();
         }));
 
@@ -92,6 +111,11 @@ public class WebServer {
         server.createContext("/api/admin/unblock", ex -> handle(ex, p -> {
             bank.unblockAccount(p.get("acc"));
             return "Account " + p.get("acc") + " is now ACTIVE.";
+        }));
+
+        server.createContext("/api/admin/apply-interest", ex -> handle(ex, p -> {
+            double total = bank.applyMonthlySavingsInterest();
+            return "Monthly savings interest applied. Total credited: " + Account.formatMoney(total) + ".";
         }));
 
         server.createContext("/api/admin/accounts", ex -> handle(ex, p -> {

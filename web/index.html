@@ -51,7 +51,11 @@
                 <article class="limit-card"><div class="card-heading"><span>Daily withdrawal</span><strong id="daily-percent">0%</strong></div><div class="progress-track"><div id="daily-progress" class="progress-bar"></div></div><p id="daily-left">Rs. 25,000.00 remaining</p><button class="text-button" onclick="openAction('withdraw')">Make withdrawal →</button></article>
             </section>
             <section class="quick-actions"><button onclick="openAction('deposit')"><span class="action-icon deposit">↓</span><span><strong>Deposit</strong><small>Add money</small></span></button><button onclick="openAction('withdraw')"><span class="action-icon withdraw">↑</span><span><strong>Withdraw</strong><small>Get cash</small></span></button><button onclick="openAction('transfer')"><span class="action-icon transfer">↗</span><span><strong>Transfer</strong><small>Send money</small></span></button><button onclick="miniStatement()"><span class="action-icon statement">≡</span><span><strong>Statement</strong><small>Recent activity</small></span></button></section>
-            <section class="activity-section"><div class="section-heading"><div><p class="topbar-kicker">YOUR ACTIVITY</p><h3>Recent transactions</h3></div><button class="text-button" onclick="miniStatement()">View all →</button></div><div id="customer-alert" class="alert hidden"></div><div id="customer-table" class="table-wrap"></div></section>
+            <section class="activity-section">
+                <div class="section-heading"><div><p class="topbar-kicker">YOUR ACTIVITY</p><h3>Recent transactions</h3></div><button class="text-button" onclick="exportStatement()">Download CSV ↓</button></div>
+                <div class="statement-filters"><button class="active" onclick="filterStatement(this,'ALL')">All</button><button onclick="filterStatement(this,'DEPOSIT')">Deposits</button><button onclick="filterStatement(this,'WITHDRAW')">Withdrawals</button><button onclick="filterStatement(this,'TRANSFER')">Transfers</button></div>
+                <div id="customer-alert" class="alert hidden"></div><div id="customer-table" class="table-wrap"></div>
+            </section>
         </main>
     </div>
 
@@ -60,7 +64,7 @@
         <main class="main-content">
             <header class="topbar"><div><p class="topbar-kicker">ADMIN CONTROL CENTER</p><h2>Bank overview</h2></div><div class="topbar-actions"><button class="icon-button" onclick="toggleTheme()" aria-label="Toggle theme">◐</button><div class="avatar admin-avatar">A</div></div></header>
             <section class="stat-grid"><article><span class="stat-icon">♙</span><div><small>Total accounts</small><strong id="stat-accounts">0</strong></div></article><article><span class="stat-icon green">✓</span><div><small>Active</small><strong id="stat-active">0</strong></div></article><article><span class="stat-icon red">!</span><div><small>Blocked</small><strong id="stat-blocked">0</strong></div></article><article><span class="stat-icon blue">₹</span><div><small>Total balance</small><strong id="stat-balance">Rs. 0.00</strong></div></article></section>
-            <section class="admin-toolbar"><div><h3 id="admin-content-title">Latest transactions</h3><p id="admin-content-subtitle">All bank activity</p></div><div class="toolbar-actions"><input id="table-search" type="search" placeholder="Search table..." oninput="filterTable()"><button class="primary" onclick="openAdminAction('create')">+ New account</button><button class="secondary" onclick="openAdminAction('block')">Block</button></div></section>
+            <section class="admin-toolbar"><div><h3 id="admin-content-title">Latest transactions</h3><p id="admin-content-subtitle">All bank activity</p></div><div class="toolbar-actions"><input id="table-search" type="search" placeholder="Search table..." oninput="filterTable()"><button class="primary" onclick="openAdminAction('create')">+ New account</button><button class="secondary" onclick="openAdminAction('block')">Block</button><button class="secondary" onclick="openAdminAction('unblock')">Unblock</button><button class="interest-button" onclick="applyInterest()">Apply interest</button></div></section>
             <div id="admin-alert" class="alert hidden"></div><div id="admin-table" class="table-wrap"></div>
         </main>
     </div>
@@ -209,15 +213,32 @@
                 showAlert("customer-alert", msg, false);
             } catch (err) { showAlert("customer-alert", err.message, true); }
         }
-        async function miniStatement(openPanel = true) {
+        async function miniStatement(openPanel = true, type = "ALL") {
             if (openPanel) closeActions();
             try {
-                const text = await callApi(`/api/mini-statement?acc=${encodeURIComponent(currentAcc)}`);
+                const text = await callApi(`/api/mini-statement?acc=${encodeURIComponent(currentAcc)}&type=${encodeURIComponent(type)}&count=50`);
                 if (text.trim() === "No transactions yet.") {
                     document.getElementById("customer-table").innerHTML = '<div class="empty-state">No transactions recorded yet.</div>';
                     return;
                 }
                 renderPipeTable("customer-table", ["Date & time","Account","Type","Amount","Balance"], text, true);
+            } catch (err) { showAlert("customer-alert", err.message, true); }
+        }
+        function filterStatement(button, type) {
+            document.querySelectorAll(".statement-filters button").forEach(el => el.classList.remove("active"));
+            button.classList.add("active");
+            miniStatement(false, type);
+        }
+        async function exportStatement() {
+            try {
+                const csv = await callApi(`/api/export-statement?acc=${encodeURIComponent(currentAcc)}&type=ALL`);
+                const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `NovaBank-${currentAcc}-statement.csv`;
+                link.click();
+                URL.revokeObjectURL(url);
             } catch (err) { showAlert("customer-alert", err.message, true); }
         }
         function showCustomerHome() { hideEl("customer-alert"); miniStatement(false); }
@@ -245,6 +266,14 @@
                 showAlert("admin-alert", msg, false);
                 await refreshAdminStats();
                 await viewAllAccounts();
+            } catch (err) { showAlert("admin-alert", err.message, true); }
+        }
+        async function applyInterest() {
+            try {
+                const msg = await callApi("/api/admin/apply-interest");
+                showAlert("admin-alert", msg, false);
+                await refreshAdminStats();
+                await viewAllTransactions();
             } catch (err) { showAlert("admin-alert", err.message, true); }
         }
         async function refreshAdminStats() {

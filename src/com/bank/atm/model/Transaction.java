@@ -10,6 +10,7 @@ public class Transaction {
         WITHDRAW,
         TRANSFER_IN,
         TRANSFER_OUT,
+        INTEREST,
         PIN_CHANGE
     }
 

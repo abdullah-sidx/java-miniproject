@@ -143,6 +143,23 @@ public class Bank {
         recordTransaction(account, Transaction.Type.PIN_CHANGE, 0.0);
     }
 
+    public double applyMonthlySavingsInterest() {
+        final double ANNUAL_INTEREST_RATE = 0.04;
+        double totalInterest = 0.0;
+        for (Account account : accounts.values()) {
+            if (account instanceof SavingsAccount && account.getStatus() == Account.Status.ACTIVE
+                    && account.getBalance() > 0.0) {
+                double interest = Math.round(account.getBalance() * ANNUAL_INTEREST_RATE / 12.0 * 100.0) / 100.0;
+                if (interest > 0.0) {
+                    account.deposit(interest);
+                    recordTransaction(account, Transaction.Type.INTEREST, interest);
+                    totalInterest += interest;
+                }
+            }
+        }
+        return totalInterest;
+    }
+
     public void blockAccount(String accountNumber) {
         Account account = requireAccount(accountNumber);
         account.setStatus(Account.Status.BLOCKED);
@@ -160,6 +177,22 @@ public class Bank {
             Transaction t = transactions.get(i);
             if (t.getAccountNumber().equals(accountNumber)) {
                 result.add(t);
+            }
+        }
+        return result;
+    }
+
+    public List<Transaction> getStatement(String accountNumber, String type, int count) {
+        List<Transaction> result = new ArrayList<>();
+        for (int i = transactions.size() - 1; i >= 0 && result.size() < count; i--) {
+            Transaction transaction = transactions.get(i);
+            if (!transaction.getAccountNumber().equals(accountNumber)) continue;
+            if (type == null || type.isBlank() || type.equalsIgnoreCase("ALL")
+                    || transaction.getType().name().equalsIgnoreCase(type)
+                    || (type.equalsIgnoreCase("TRANSFER")
+                        && (transaction.getType() == Transaction.Type.TRANSFER_IN
+                            || transaction.getType() == Transaction.Type.TRANSFER_OUT))) {
+                result.add(transaction);
             }
         }
         return result;
